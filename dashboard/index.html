@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ArbPulse Studio</title>
+    <meta
+      name="description"
+      content="ArbPulse Studio combines real-time prediction market scanner visuals with a semantic relationship analysis workspace."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">AP</div>
+        <div>
+          <p class="brand-title">ArbPulse Studio</p>
+          <p class="brand-subtitle">Prediction Market Intelligence Surface</p>
+        </div>
+      </div>
+
+      <nav class="mode-switch" aria-label="Dashboard mode">
+        <button id="deckModeBtn" class="mode-btn is-active" data-mode="deck" type="button">Live Deck</button>
+        <button id="semanticModeBtn" class="mode-btn" data-mode="semantic" type="button">Semantic Lab</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="scannerStatus" class="status-chip">Scanner Live</span>
+        <button id="refreshBtn" class="btn btn-soft" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <main class="viewport">
+      <section id="deckPanel" class="mode-panel is-active" aria-label="Live scanner panel">
+        <section class="deck-hero">
+          <article class="card hero-card">
+            <p class="eyebrow">Realtime Scanner</p>
+            <h1>Track short-lived dislocations before they compress.</h1>
+            <p>
+              Live surface for normalized books, edge pressure, and risk-aware signal queueing across
+              active venues.
+            </p>
+            <div class="hero-actions">
+              <button id="scanBtn" class="btn btn-primary" type="button">Pulse Scan</button>
+              <button id="backtestBtn" class="btn btn-outline" type="button">Run Backtest</button>
+            </div>
+            <div class="hero-kpis">
+              <div>
+                <small>Best EV</small>
+                <strong id="bestEvValue">$0.00</strong>
+              </div>
+              <div>
+                <small>Best Market</small>
+                <strong id="bestMarket">n/a</strong>
+              </div>
+              <div>
+                <small>Trades Staged</small>
+                <strong id="stagedTrades">0</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="card pulse-card">
+            <div class="section-head">
+              <h2>Scanner Pulse</h2>
+              <p>24h telemetry</p>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-cell">
+                <p>Signals</p>
+                <h3 id="opportunitiesCount">0</h3>
+                <span id="opportunitiesTrend">+0.0%</span>
+              </div>
+              <div class="metric-cell">
+                <p>Locked Profit</p>
+                <h3 id="lockedProfit">$0.00</h3>
+                <span id="profitTrend">+0.0%</span>
+              </div>
+              <div class="metric-cell">
+                <p>Avg Slippage</p>
+                <h3 id="slippageBps">0.0 bps</h3>
+                <span id="slippageTrend">+0.0 bps</span>
+              </div>
+              <div class="metric-cell">
+                <p>Queue Latency</p>
+                <h3 id="queueLatency">0 ms</h3>
+                <span id="latencyTrend">stable</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="card market-pane">
+          <div class="section-head">
+            <h2>Live Market Surface</h2>
+            <p>Normalized top-of-book and momentum pressure by contract.</p>
+          </div>
+          <div id="marketGrid" class="market-grid"></div>
+        </section>
+
+        <section class="deck-grid">
+          <article class="card signal-card">
+            <div class="section-head">
+              <h2>Signal Queue</h2>
+              <p>Ranked by expected value</p>
+            </div>
+            <div class="table-shell">
+              <table class="signal-table">
+                <thead>
+                  <tr>
+                    <th>Market</th>
+                    <th>Direction</th>
+                    <th>Edge</th>
+                    <th>Momentum</th>
+                    <th>Imbalance</th>
+                    <th>Contracts</th>
+                    <th>EV</th>
+                  </tr>
+                </thead>
+                <tbody id="signalRows"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card risk-card">
+            <div class="section-head">
+              <h2>Risk Controls</h2>
+              <p>Allocate with guardrails</p>
+            </div>
+            <form id="riskForm" class="risk-form">
+              <label>
+                Max Capital Per Trade
+                <input id="maxCapitalInput" type="number" min="50" step="50" value="600" />
+              </label>
+              <label>
+                Max Total Exposure
+                <input id="maxExposureInput" type="number" min="500" step="100" value="7000" />
+              </label>
+              <label>
+                Min Net Edge (bps)
+                <input id="minEdgeInput" type="number" min="1" step="1" value="18" />
+              </label>
+              <button class="btn btn-primary" type="submit">Apply Limits</button>
+            </form>
+            <div class="allocation">
+              <p id="allocationLabel">No active recommendation.</p>
+              <div class="allocation-track"><span id="allocationFill"></span></div>
+            </div>
+            <div class="mini-metrics">
+              <div>
+                <small>Active Venues</small>
+                <strong id="activeVenues">0</strong>
+              </div>
+              <div>
+                <small>Markets Tracked</small>
+                <strong id="marketsTracked">0</strong>
+              </div>
+              <div>
+                <small>Hit Rate</small>
+                <strong id="btHitRate">0%</strong>
+              </div>
+              <div>
+                <small>Sharpe</small>
+                <strong id="btSharpe">0.00</strong>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="deck-lower">
+          <article class="card timeline-card">
+            <div class="section-head">
+              <h2>Pipeline State</h2>
+              <p>Ingest-to-dispatch checkpoints</p>
+            </div>
+            <div id="pipelineList" class="pipeline-list"></div>
+          </article>
+
+          <article class="card backtest-card">
+            <div class="section-head">
+              <h2>Backtest Snapshot</h2>
+              <p>Rolling simulation diagnostics</p>
+            </div>
+            <div class="backtest-grid">
+              <div>
+                <small>Trades</small>
+                <strong id="btTrades">0</strong>
+              </div>
+              <div>
+                <small>Max Drawdown</small>
+                <strong id="btDrawdown">0.00%</strong>
+              </div>
+              <div>
+                <small>Momentum Bias</small>
+                <strong id="momentumBias">Flat</strong>
+              </div>
+              <div>
+                <small>EV Confidence</small>
+                <strong id="confidenceBand">Low</strong>
+              </div>
+            </div>
+            <p id="backtestSummary" class="backtest-summary">Start a run to generate diagnostics.</p>
+          </article>
+        </section>
+      </section>
+
+      <section id="semanticPanel" class="mode-panel" aria-label="Semantic analyzer panel">
+        <section class="semantic-hero card">
+          <div>
+            <p class="eyebrow">Relationship Strategy Lab</p>
+            <h2>Transform semantic structure into tradeable candidate pairs.</h2>
+            <p>
+              Load analyzer outputs and inspect ranked opportunities, logic constraints, relationship
+              confidence, and backtest quality in one workspace.
+            </p>
+          </div>
+          <div class="semantic-kpis">
+            <div>
+              <small>Markets</small>
+              <strong id="semanticMarketCount">0</strong>
+            </div>
+            <div>
+              <small>Clusters</small>
+              <strong id="semanticClusterCount">0</strong>
+            </div>
+            <div>
+              <small>Relationships</small>
+              <strong id="semanticRelationCount">0</strong>
+            </div>
+            <div>
+              <small>Candidates</small>
+              <strong id="semanticCandidateCount">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="semantic-grid">
+          <article class="card import-card">
+            <div class="section-head">
+              <h2>Import Analyzer Outputs</h2>
+              <p>Use JSON files from `logs/semantic`</p>
+            </div>
+
+            <div class="file-grid">
+              <label>
+                `candidate_trades.json`
+                <input id="candidateFile" type="file" accept="application/json,.json" />
+              </label>
+              <label>
+                `relationships.json`
+                <input id="relationshipsFile" type="file" accept="application/json,.json" />
+              </label>
+              <label>
+                `clusters.json`
+                <input id="clustersFile" type="file" accept="application/json,.json" />
+              </label>
+              <label>
+                `markets.json`
+                <input id="marketsFile" type="file" accept="application/json,.json" />
+              </label>
+              <label>
+                `backtest.json`
+                <input id="backtestFile" type="file" accept="application/json,.json" />
+              </label>
+            </div>
+
+            <div class="import-actions">
+              <button id="loadFilesBtn" class="btn btn-primary" type="button">Load Files</button>
+              <button id="loadDemoBtn" class="btn btn-outline" type="button">Load Demo</button>
+              <button id="clearSemanticBtn" class="btn btn-soft" type="button">Clear</button>
+            </div>
+
+            <p id="semanticStatus" class="import-status">No semantic data loaded.</p>
+
+            <div class="command-wrap">
+              <small>Pipeline command</small>
+              <code id="pipelineCommand">python3 -m arb_bot semantic-analyze --output-dir ./logs/semantic --history data/sample_history.csv --top-n 20</code>
+              <button id="copyCommandBtn" class="btn btn-soft" type="button">Copy Command</button>
+            </div>
+          </article>
+
+          <article class="card trades-card">
+            <div class="section-head">
+              <h2>Top Candidate Trades</h2>
+              <p>Score-weighted shortlist</p>
+            </div>
+            <div id="tradeCards" class="trade-cards"></div>
+          </article>
+
+          <article class="card relationships-card">
+            <div class="section-head">
+              <h2>Relationship Matrix</h2>
+              <div class="filter-wrap">
+                <label for="relationFilter">Type</label>
+                <select id="relationFilter">
+                  <option value="all">All</option>
+                  <option value="semantic_correlation">semantic_correlation</option>
+                  <option value="mutual_exclusive">mutual_exclusive</option>
+                  <option value="implication_a_to_b">implication_a_to_b</option>
+                  <option value="implication_b_to_a">implication_b_to_a</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-shell">
+              <table class="signal-table relation-table">
+                <thead>
+                  <tr>
+                    <th>Pair</th>
+                    <th>Type</th>
+                    <th>Similarity</th>
+                    <th>Confidence</th>
+                    <th>Source</th>
+                    <th>Rationale</th>
+                  </tr>
+                </thead>
+                <tbody id="relationshipRows"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card clusters-card">
+            <div class="section-head">
+              <h2>Theme Clusters</h2>
+              <p>Semantic neighborhoods</p>
+            </div>
+            <div id="clusterGrid" class="cluster-grid"></div>
+          </article>
+
+          <article class="card semantic-backtest-card">
+            <div class="section-head">
+              <h2>Backtest Quality</h2>
+              <p>Relationship strategy diagnostics</p>
+            </div>
+            <div class="mini-metrics">
+              <div>
+                <small>Total Trades</small>
+                <strong id="semanticTotalTrades">0</strong>
+              </div>
+              <div>
+                <small>Total PnL</small>
+                <strong id="semanticTotalPnl">$0.00</strong>
+              </div>
+              <div>
+                <small>Best Relation</small>
+                <strong id="semanticBestRelation">n/a</strong>
+              </div>
+              <div>
+                <small>Win Rate</small>
+                <strong id="semanticBestWinRate">0%</strong>
+              </div>
+            </div>
+            <p id="semanticBacktestSummary" class="backtest-summary">Load `backtest.json` for performance diagnostics.</p>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>ArbPulse Studio - Built for fast desktop and mobile decision loops.</p>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
